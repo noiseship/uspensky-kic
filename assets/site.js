@@ -38,7 +38,7 @@ const detailItem=p==='item'&&items.find(x=>x.slug===id||x.id===id);
 const section=detailItem?detailItem.section:p;
 const crumbs=(key,name)=>'<p class="breadcrumbs">'+lk('/','Главная')+(key&&routes[key]?' / '+lk(path(key),routes[key].title):'')+(name?' / '+e(name):'')+'</p>';
 const subnav=(key,active)=>'<ul class="subnav">'+Object.entries(routes[key].subs).map(([v,n])=>'<li><a href="'+e(web(path(key,v)))+'"'+(active===v?' aria-current="page"':'')+'>'+e(n)+'</a></li>').join('')+'</ul>';
-function title(name,strap,lead=''){return (strap?'<p class="eyebrow">'+e(strap)+'</p>':'')+'<h1>'+e(name)+'</h1>'+(lead?'<p class="lead">'+e(lead)+'</p>':'')}
+function title(name,strap,lead=''){return '<header class="heritage-title">'+(strap?'<p class="eyebrow">'+e(strap)+'</p>':'')+'<h1>'+e(name)+'</h1>'+(lead?'<p class="lead">'+e(lead)+'</p>':'')+'</header>'}
 function body(text){return String(text??'').trim().split(/\n+/).filter(Boolean).map(x=>'<p>'+e(x)+'</p>').join('')}
 function empty(text='В этом разделе пока нет опубликованных материалов.'){return '<p class="notice">'+e(text)+'</p>'}
 function itemLink(x){return path('item','',{id:x.slug||x.id})}
@@ -102,13 +102,13 @@ function showHome(){
  const branding=[['Министерство культуры Красноярского края',s.ministryLogo],['Край высокой культуры',s.regionLogo],[s.yearLabel||String(new Date().getFullYear()),s.yearLogo],['ГЦНТ Красноярского края',s.gcntLogo]];
  main.classList.add('home-main');
  main.innerHTML='<div class="wrap"><section class="hero editorial-hero" aria-roledescription="слайдер" aria-label="Галерея центра">'+
-  '<div class="hero-text"><div class="hero-location"><span aria-hidden="true"></span> Красноярск · На берегу Енисея</div><h1><span>Культурно-исторический центр</span><strong class="shimmer">Успенский</strong></h1><p class="hero-lede">'+e(s.heroDescription||s.homeIntro||'Здесь история Красноярского края звучит в песнях, видна в орнаментах и продолжается в руках мастеров.')+'</p><div class="hero-links">'+lk(path('center','history'),'История центра','button editorial-primary')+lk(path('center','contact'),'Как добраться','editorial-text-link')+'</div><div class="hero-signet" aria-hidden="true">Е · К</div></div>'+
-  '<figure class="hero-figure"><div class="hero-window"><img class="hero-photo" alt="" fetchpriority="high" decoding="async" width="1280" height="960"><span class="photo-plate">КРАСНОЯРСКИЙ КРАЙ</span></div>'+
+  '<div class="hero-text"><div class="hero-location"><span aria-hidden="true"></span> Красноярск · На берегу Енисея</div><h1><span>Культурно-исторический центр</span><strong class="shimmer">Успенский</strong></h1><p class="hero-lede">'+e(s.heroDescription||s.homeIntro||'Здесь история Красноярского края звучит в песнях, видна в орнаментах и продолжается в руках мастеров.')+'</p><div class="hero-links">'+lk(path('center','history'),'История центра','button editorial-primary')+lk(path('center','contact'),'Как добраться','editorial-text-link')+'</div></div>'+
+  '<figure class="hero-figure"><div class="hero-window"><img class="hero-photo" alt="" fetchpriority="high" decoding="async" width="1280" height="960"><span class="photo-plate">УСПЕНСКИЙ АНСАМБЛЬ</span></div>'+
   '<figcaption class="slider-bar"><div class="photo-caption"><span class="slide-count"></span><span class="caption" aria-live="polite"></span></div><div class="actions slide-actions"><button type="button" id="slide-prev" aria-label="Предыдущий кадр">'+chevron('left')+'</button><button type="button" id="slide-next" aria-label="Следующий кадр">'+chevron()+'</button></div></figcaption></figure>'+
   '</section><div class="brands editorial-brands" aria-label="Организации и проекты">'+branding.map(([n,v],i)=>{let inside=safe(v)?img(v,n,'width="66"'):'<span>'+e(n)+'</span>';return '<span class="brand-slot">'+(i===3?'<a href="https://krasfolk.ru/">'+inside+'</a>':inside)+'</span>'}).join('')+'</div>'+
   '<section class="department-section" aria-labelledby="department-title"><div class="department-head"><div><p class="eyebrow">Навигация по центру</p><h2 id="department-title">Откройте Успенский</h2></div><p>Пять разделов о месте, людях и живой традиции.</p></div><ul class="home-paths">'+deptNav().map(({key,title})=>'<li><a href="'+e(web(path(key)))+'">'+departmentIcons(key)+'<b>'+e(title)+'</b><small>'+e(subtitles[key])+'</small><span class="depart-chevron">'+chevron()+'</span></a></li>').join('')+'</ul></section></div>';
  let idx=0,wanted=0,seq=0;const photo=main.querySelector('.hero-photo'), cap=main.querySelector('.caption'), count=main.querySelector('.slide-count');
- const show=(position,animate=false)=>{idx=position;const x=slides[idx];photo.src=web(x.image);photo.alt=x.alt||'';count.textContent=String(idx+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');showCredit(cap,x);if(animate&&motion())photo.animate([{opacity:.55},{opacity:1}],{duration:280,easing:'ease-out'});};
+ const show=(position,animate=false)=>{idx=position;const x=slides[idx];photo.src=web(x.image);photo.alt=x.alt||'';count.textContent=String(idx+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');main.querySelector('.photo-plate').textContent=idx===0?'УСПЕНСКИЙ АНСАМБЛЬ':'ГАЛЕРЕЯ ЦЕНТРА';showCredit(cap,x);if(animate&&motion())photo.animate([{opacity:.55},{opacity:1}],{duration:280,easing:'ease-out'});};
  show(0);
  async function step(delta){wanted=(wanted+delta+slides.length)%slides.length;const next=wanted,ticket=++seq,picture=new Image();picture.src=web(slides[next].image);try{await picture.decode()}catch{}if(ticket===seq)show(next,true);}
  main.querySelector('#slide-prev').onclick=()=>step(-1);
@@ -117,10 +117,10 @@ function showHome(){
 }
 function sectionLanding(key){
  const r=routes[key], record=soup(key,['page'])[0];
- return (key==='festival'?'<div class="festival-accent">'+title(r.title,'Хоровая культура',r.intro)+'</div>':title(r.title,'КИЦ «Успенский»',r.intro))+subnav(key,'')+
+ return title(r.title,key==='festival'?'Хоровая культура':'КИЦ «Успенский»',r.intro)+subnav(key,'')+
   '<div class="section-spread"><div class="prose">'+body(record?.body||r.intro)+(record?.url?lk(record.url,'Источник сведений'):'')+'</div>'+
   '<figure class="section-image">'+img(key==='center'?'/assets/uspensky-detail.jpg':art(key),key==='center'?'Свято-Успенский монастырь':'Авторская тематическая иллюстрация')+(key==='center'?'<figcaption>'+lk('https://commons.wikimedia.org/wiki/File:Uspensky_monastery_(Krasnoyarsk)_01.jpg','MBH · CC BY-SA 4.0')+'</figcaption>':'')+'</figure></div>'+
-  (key==='festival'?'<p class="notice">Демонстрационный раздел. Полный перенос архива и форм возможен с исходной выгрузкой и доступами заказчика.</p>'+lk(official,'Официальный сайт фестиваля','button'):'');
+  (key==='center'?tourBlock(false):'')+(key==='festival'?'<p class="notice">Демонстрационный раздел. Полный перенос архива и форм возможен с исходной выгрузкой и доступами заказчика.</p>'+lk(official,'Официальный сайт фестиваля','button'):'');
 }
 function listSection(key,type){
  const map={news:['news'],media:['audio','video','album','gallery'],gallery:['album','gallery'],documents:['document','archive'],methods:['document','collection'],booklet:['document'],partners:['partner']};
@@ -139,8 +139,12 @@ function visit(){
  const phone=s.phone||'+7 (391) 299-10-02';
  return '<div class="contact-grid"><div class="panel"><h2>Связаться с центром</h2><dl class="meta">'+label(s.address||'Красноярск, ул. Лесная, 55а, строение 3','Адрес')+label('28 августа 2016 года','Дата открытия')+label(s.hours||'Уточняйте в официальном сообществе','Режим работы')+'<dt>Справки</dt><dd>'+lk('tel:'+phone.replace(/[^\d+]/g,''),phone)+'</dd><dt>ГЦНТ</dt><dd>'+lk('mailto:gcnt@krasfolk.ru','gcnt@krasfolk.ru')+'</dd></dl>'+lk(s.officialCommunity,'Официальное сообщество','button')+'</div><div class="panel"><h2>Как добраться</h2><p>Центр находится в посёлке Удачном, на территории Свято-Успенского монастыря.</p><iframe class="map-grid" loading="lazy" title="Интерактивная карта: улица Лесная, Красноярск" src="https://yandex.ru/map-widget/v1/?text=%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D1%8F%D1%80%D1%81%D0%BA%2C%20%D0%9B%D0%B5%D1%81%D0%BD%D0%B0%D1%8F%2055%D0%B0"></iframe><p>'+lk('https://yandex.ru/maps/?text='+encodeURIComponent('Красноярск, Лесная 55а, строение 3'),'Открыть карту отдельно')+'</p></div></div><h2>Структура учреждения</h2><p>КИЦ «Успенский» — подразделение ГЦНТ Красноярского края. Служебные контакты сотрудников публикуются после передачи учреждением.</p>';
 }
-function tourBlock(){
- return '<section><h2>Прогулка по «Успенскому»</h2><p>Реальные фотографии ансамбля, переходы по остановкам и заметки о достопримечательностях.</p><iframe class="media-frame tour" title="Фотопрогулка по «Успенскому»" src="'+e(web('/tour.html'))+'" loading="lazy"></iframe><p>'+lk('/tour.html','Открыть фотопрогулку отдельно','button')+'</p></section>';
+function tourBlock(embed=true){
+ const cards=[
+  {kind:'Реальные фотографии',title:'Фотопрогулка',copy:'Шесть остановок, четыре снимка монастырского ансамбля и заметки об истории места.',art:'/assets/tour-grounds.webp',alt:'Келейный корпус монастыря на реальном осеннем фото',href:'/tour.html',cta:'Открыть фотомаршрут',credit:'Фотография: FelixSummer · CC BY-SA 4.0'},
+  {kind:'Учебная реконструкция',title:'Прогулка 360°',copy:'Двор, притвор и зал. Три сгенерированные сцены; это не съёмка монастыря.',art:'/assets/sphere-court.webp',alt:'Сгенерированная сцена монастырского двора',href:'/360.html',cta:'Начать прогулку 360°',credit:'Сгенерированная панорама'}
+ ];
+ return '<section class="heritage-gateway" aria-labelledby="journey-title"><div class="heritage-gateway-title"><p class="eyebrow">Два маршрута</p><h2 id="journey-title">Прогулка по «Успенскому»</h2><p>Рассмотрите архитектуру места в реальных кадрах или пройдите учебный маршрут со свободным обзором.</p></div><div class="heritage-journeys">'+cards.map(x=>'<article class="heritage-journey">'+img(x.art,x.alt,'loading="lazy" decoding="async"')+'<div><p class="eyebrow">'+e(x.kind)+'</p><h3>'+e(x.title)+'</h3><p>'+e(x.copy)+'</p><p><small>'+e(x.credit)+'</small></p>'+lk(x.href,x.cta,'button')+'</div></article>').join('')+'</div>'+(embed?'<details class="heritage-tour-embed"><summary>Фотомаршрут на этой странице</summary><iframe class="media-frame tour" title="Фотопрогулка по «Успенскому»" src="'+e(web('/tour.html'))+'" loading="lazy"></iframe></details>':'')+'</section>';
 }
 const statusDate=key=>key==='archive'?archive(items):upcoming(items);
 const eventGrid=(xs,view)=>{if(view!=='archive'||!xs.length)return grid(xs,true);const groups=Object.groupBy?Object.groupBy(xs,x=>(x.startDate||'').slice(0,4)):xs.reduce((a,x)=>((a[(x.startDate||'').slice(0,4)]??=[]).push(x),a),{});return Object.keys(groups).sort().reverse().map(y=>'<section class="archive-year"><h2>'+e(y||'Без даты')+'</h2>'+grid(groups[y])+'</section>').join('')};
@@ -194,7 +198,7 @@ function detail(x){
  return header+(x.image&&!['album','gallery'].includes(kind)?img(x.image,x.imageAlt||'','class="cover"'):'')+
   '<div class="prose">'+body(x.body)+extra+(eventAction?lk(eventAction,'Билеты или регистрация','button'):'')+'</div>';
 }
-function siteMap(){return '<ul class="list">'+Object.entries(routes).map(([k,v])=>'<li>'+lk(path(k),v.title)+'<ul class="list">'+Object.entries(v.subs).map(([slug,name])=>'<li>'+lk(path(k,slug),name)+'</li>').join('')+'</ul></li>').join('')+footerLinks.filter(([k])=>!k.includes('/')&&k!=='map').map(([k,n])=>'<li>'+lk(path(k),n)+'</li>').join('')+'<li>'+lk('/tour.html','Виртуальный тур 360°')+'</li></ul>'}
+function siteMap(){return '<ul class="list">'+Object.entries(routes).map(([k,v])=>'<li>'+lk(path(k),v.title)+'<ul class="list">'+Object.entries(v.subs).map(([slug,name])=>'<li>'+lk(path(k,slug),name)+'</li>').join('')+'</ul></li>').join('')+footerLinks.filter(([k])=>!k.includes('/')&&k!=='map').map(([k,n])=>'<li>'+lk(path(k),n)+'</li>').join('')+'<li>'+lk('/tour.html','Фотомаршрут: реальные фотографии')+'</li><li>'+lk('/360.html','Прогулка 360°: учебная реконструкция')+'</li></ul>'}
 let photos=[];
 function render(){
  if(p==='home'){showHome();return;}
