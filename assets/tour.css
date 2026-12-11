@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f4f1e9;--ink:#252c26;--muted:#4b554b;--green:#204d3d;--line:#c8c8b9;--paper:#fffefa;--focus:#aa440b}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(90rem,100%);margin:auto;padding:clamp(1rem,3vw,3rem)}
+a{color:var(--green);text-underline-offset:.2em}
+button{color:var(--green);background:var(--paper);font:inherit;border:1px solid var(--line);border-radius:.5rem;padding:.45rem .8rem;min-height:44px;cursor:pointer}
+button:hover,a:hover{color:#833600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-9rem;background:var(--paper);padding:.8rem;z-index:5}
+.skip:focus{top:1rem}
+.intro{max-width:67rem;margin-bottom:1.75rem}
+.back{display:inline-block;margin-bottom:1rem}
+.eyebrow,#counter{font-size:.875rem;letter-spacing:.11em;font-weight:650;text-transform:uppercase;color:var(--muted);margin:0}
+h1,h2,h3,p{overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.08;margin:.35rem 0 .75rem}
+h1,h2{font-family:Georgia,'Times New Roman',serif}
+h1{font-size:clamp(2.4rem,7vw,5.25rem);font-weight:500;letter-spacing:-.05em}
+h1 span{color:var(--green);white-space:nowrap}
+h2{font-size:clamp(1.5rem,3vw,2.25rem);font-weight:500}
+h3{font-size:1.1rem}
+.demo{background:#e8e4d7;border-left:3px solid #736143;padding:.65rem .85rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,21rem);gap:clamp(.875rem,2vw,2rem);align-items:start}
+.experience,aside,.embed{background:var(--paper);border:1px solid var(--line);border-radius:1rem}
+.experience{padding:clamp(.65rem,2vw,1.25rem)}
+.topline{padding:.3rem .1rem}
+.viewer{position:relative;overflow:hidden;background:#1a2e28;border-radius:.625rem;min-height:16rem;height:clamp(18rem,51vw,35rem);isolation:isolate;touch-action:none;cursor:grab}
+.viewer.dragging{cursor:grabbing}
+.viewer canvas,.hotspots{position:absolute;inset:0;width:100%;height:100%}
+.hotspots{pointer-events:none}
+.hotspots button{position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:auto;background:#fcf4da;color:#132c23;border:2px solid #253b31;box-shadow:0 0 0 4px #f7eed766,0 6px 12px #11211c77;font-weight:700;min-width:44px;white-space:nowrap}
+.hotspots button:hover{background:#fff;color:#5f2d10}
+#fallback{position:absolute;inset:auto 0 0;color:#fff;background:#16251fea;padding:.85rem;z-index:3;cursor:auto}
+.hud{position:absolute;left:.75rem;right:.75rem;top:.75rem;display:flex;justify-content:space-between;color:#fff;font-size:.875rem;letter-spacing:.07em;pointer-events:none}
+.hud span{background:#172a22e8;border-radius:.3rem;padding:.2rem .55rem}
+.toolbar,.viewtools{display:flex;justify-content:space-between;align-items:center;gap:.45rem}
+.toolbar{padding-top:.75rem}
+.help,.small{color:var(--muted);font-size:.9375rem;margin:.75rem 0 0}
+aside,.embed{padding:clamp(.85rem,2vw,1.5rem)}
+#route{padding:0;list-style:none;counter-reset:stop;margin:1rem 0}
+#route li{counter-increment:stop}
+#route a{display:flex;align-items:center;gap:.55rem;min-height:44px;padding:.35rem .5rem;border-radius:.5rem;margin:.2rem 0;text-decoration:none}
+#route a::before{content:counter(stop,decimal-leading-zero);font:600 .85rem system-ui;min-width:1.6rem}
+#route a:hover{background:#ebe9de}
+#route a[aria-current]{background:var(--green);color:white}
+#scene-note{border-top:1px solid var(--line);padding-top:1rem}
+#scene-note p{font-size:.95rem}
+.embed{margin-top:1rem}
+summary{cursor:pointer;font-weight:650}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#ebe9de;padding:.7rem;border-radius:.5rem}
+dialog{width:min(34rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);border:1px solid var(--line);border-radius:1rem;padding:1.3rem;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#10231bba}
+dialog img{width:100%;height:auto;border-radius:.5rem;background:#ded9ca}
+.close{float:right}
+[hidden]{display:none!important}
+@media(max-width:50rem){.layout{grid-template-columns:minmax(0,1fr)}.viewer{height:clamp(17rem,62vw,28rem)}}
+@media(max-width:25rem){.toolbar{flex-wrap:wrap}.viewtools{order:3;flex:0 0 100%;justify-content:center}.hotspots button{padding:.3rem .5rem;font-size:.875rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
