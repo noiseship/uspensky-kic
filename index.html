@@ -10,9 +10,10 @@
 <link rel="stylesheet" href="./assets/site.css">
 <link rel="stylesheet" href="./assets/editorial-fonts.css">
 <link rel="stylesheet" href="./assets/editorial.css">
+<link rel="stylesheet" href="./assets/heritage.css?v=6">
 <script type="module" src="./assets/site.js"></script>
 </head>
-<body>
+<body class="heritage-site">
 <a class="skip" href="#main">К основному содержанию</a>
 <div class="utility"><div class="wrap utility-row"><span>Красноярск <span class="utility-sep">/</span> Неофициальный учебный проект</span><button id="access" type="button" aria-expanded="false" aria-controls="a11y"><span aria-hidden="true">◐</span> Версия для слабовидящих</button></div></div>
 <section id="a11y" class="wrap access-panel" aria-label="Настройки доступности" hidden>
@@ -22,11 +23,11 @@
 <label>Интервал <select id="type-space"><option value="">Обычный</option><option value="wide">Увеличенный</option></select></label>
 <label class="check"><input id="type-images" type="checkbox"> Скрыть изображения</label><label class="check"><input id="type-motion" type="checkbox"> Уменьшить движение</label><button id="reset-access" type="button">Сбросить</button>
 </section>
-<header class="wrap site-header">
+<div class="heritage-masthead"><header class="wrap site-header">
 <a class="brand" href="./" aria-label="Успенский — главная"><img src="./assets/mark.svg" alt="" width="47" height="47"><span><b>Успенский</b><small>Культурно-исторический центр</small></span></a>
 <button id="nav-toggle" type="button" aria-controls="nav" aria-expanded="false"><span class="menu-lines" aria-hidden="true"></span> Меню</button>
 <nav id="nav" aria-label="Основное меню"></nav>
-</header>
+</header></div>
 <main id="main" tabindex="-1"><div class="wrap prose"><p>Загружаем материалы центра…</p><noscript>Для просмотра включите JavaScript.</noscript></div></main>
 <footer id="footer"></footer>
 <dialog id="gallery-dialog" aria-label="Просмотр фотографии"><button type="button" data-close>Закрыть</button><img alt=""><p></p><div class="actions"><button type="button" data-prev>Предыдущая</button><button type="button" data-next>Следующая</button></div></dialog>
