@@ -1,4 +1,5 @@
 import {dayInKrasnoyarsk,upcoming,archive,forMonth} from './event-rules.js';
+import {walks,photoFor,imagePath,walkPath} from './walk-data.js?v=7';
 const main=document.querySelector('#main'), nav=document.querySelector('#nav'), footer=document.querySelector('#footer');
 const url=new URL(location.href), q=url.searchParams;
 const base=new URL('../',import.meta.url).pathname;
@@ -32,19 +33,32 @@ const fm=new Intl.DateTimeFormat('ru-RU',{dateStyle:'long',timeZone:'UTC'});
 const fmt=v=>{if(!v)return '';const d=new Date(v+'T00:00:00Z');return Number.isNaN(+d)?String(v):fm.format(d)};
 const label=(v,text)=>v?'<dt>'+e(text)+'</dt><dd>'+e(v)+'</dd>':'';
 const official='https://фестивальмужскиххоров.рф/';
-const soup=(key,kind)=>items.filter(x=>(!key||x.section===key)&&(!kind||kind.includes(x.type)));
+const visibleItems=items.filter(x=>q.get('demo')==='1'||!x.studyOnly);
+const soup=(key,kind)=>visibleItems.filter(x=>(!key||x.section===key)&&(!kind||kind.includes(x.type)));
 const p=q.get('p')||'home', sub=q.get('sub')||'', id=q.get('id')||'';
 const detailItem=p==='item'&&items.find(x=>x.slug===id||x.id===id);
 const section=detailItem?detailItem.section:p;
-const crumbs=(key,name)=>'<p class="breadcrumbs">'+lk('/','Главная')+(key&&routes[key]?' / '+lk(path(key),routes[key].title):'')+(name?' / '+e(name):'')+'</p>';
+const crumbs=(key,name)=>'<p class="breadcrumbs">'+lk('/','Главная')+(key&&routes[key]&&name!==routes[key].title?' / '+lk(path(key),routes[key].title):'')+(name?' / '+e(name):'')+'</p>';
 const subnav=(key,active)=>'<ul class="subnav">'+Object.entries(routes[key].subs).map(([v,n])=>'<li><a href="'+e(web(path(key,v)))+'"'+(active===v?' aria-current="page"':'')+'>'+e(n)+'</a></li>').join('')+'</ul>';
 function title(name,strap,lead=''){return '<header class="heritage-title">'+(strap?'<p class="eyebrow">'+e(strap)+'</p>':'')+'<h1>'+e(name)+'</h1>'+(lead?'<p class="lead">'+e(lead)+'</p>':'')+'</header>'}
 function body(text){return String(text??'').trim().split(/\n+/).filter(Boolean).map(x=>'<p>'+e(x)+'</p>').join('')}
 function empty(text='В этом разделе пока нет опубликованных материалов.'){return '<p class="notice">'+e(text)+'</p>'}
 function itemLink(x){return path('item','',{id:x.slug||x.id})}
+function contextualPhoto(x){
+ if(x.walkPhoto) return photoFor(x.walkPhoto);
+ if(walks[x.section]&&(!x.image||x.image===art(x.section)))return photoFor(walks[x.section].cover);
+ return null;
+}
+function attribution(photo,full=false){
+ return (full?e(photo.context)+' ':'Фото для контекста · ')+lk(photo.source,'Оригинал: '+photo.by)+' · '+lk(photo.licenseUrl,photo.license)+'. '+e(photo.modified||'Веб-копия.');
+}
+function picturedItem(x,photo){
+ return photo?img('/'+imagePath(photo),photo.alt,'loading="lazy" decoding="async"'):img(x.image||art(x.section),x.imageAlt||'','loading="lazy" decoding="async"');
+}
 function card(x,featured=false){
  const meta=x.type==='event'?fmt(x.startDate)+(x.startTime?' · '+x.startTime:''):x.date?fmt(x.date):x.category||'';
- return '<article class="card'+(featured?' card-feature':'')+'"><div class="card-image">'+img(x.image||art(x.section),x.imageAlt||'','loading="lazy" decoding="async"')+'</div><div class="card-copy">'+(meta?'<p class="badge">'+e(meta)+'</p>':'')+'<h3>'+lk(itemLink(x),x.title)+'</h3>'+(x.summary?'<p>'+e(x.summary)+'</p>':'')+(x.venue?'<p class="card-venue">'+e(x.venue)+'</p>':'')+'</div></article>';
+ const photo=contextualPhoto(x);
+ return '<article class="card'+(featured?' card-feature':'')+'"><div class="card-image">'+picturedItem(x,photo)+'</div><div class="card-copy">'+(meta?'<p class="badge">'+e(meta)+'</p>':'')+'<h3>'+lk(itemLink(x),x.title)+'</h3>'+(x.summary?'<p>'+e(x.summary)+'</p>':'')+(x.venue?'<p class="card-venue">'+e(x.venue)+'</p>':'')+(photo?'<p class="card-credit"><small>'+attribution(photo)+'</small></p>':'')+'</div></article>';
 }
 const grid=(xs,featured=false)=>xs.length?'<div class="grid'+(featured&&xs.length>=3?' grid-editorial':'')+'">'+xs.map((x,i)=>card(x,featured&&i===0)).join('')+'</div>':empty();
 const deptNav=()=>Object.entries(routes).map(([k,v])=>({key:k,title:v.title}));
@@ -115,8 +129,15 @@ function showHome(){
  main.querySelector('#slide-next').onclick=()=>step(1);
  if(slides.length===1)main.querySelector('.slide-actions').hidden=true;
 }
+function walkFeature(key,chapters=true){
+ const w=walks[key],photo=photoFor(w.cover),href='/'+walkPath(key);
+ return '<section aria-labelledby="features-'+e(key)+'" class="walk-feature"><figure><a class="walk-feature-photo" href="'+e(web(href))+'" aria-label="'+e('Открыть фотопрогулку: '+w.title)+'">'+img('/'+imagePath(photo),photo.alt,'loading="lazy" decoding="async"')+'</a><figcaption>'+attribution(photo,true)+'</figcaption></figure>'+
+ '<div class="walk-feature-copy"><p class="eyebrow">'+e(w.eyebrow)+'</p><h2 id="features-'+e(key)+'">'+e(w.title)+'</h2><p>'+e(w.brief)+'</p><p><strong>'+e(w.stops.length+' остановки')+'</strong> · фотографии, пояснения и ссылки на исходные публикации</p><div>'+lk(href,'Открыть фотопрогулку','button')+lk(w.main.url,w.main.label,'walk-quiet-link')+'</div></div></section>'+
+ (chapters?'<ul class="walk-brief" aria-label="Остановки фотопрогулки">'+w.stops.map(x=>'<li><h3>'+lk(href+'#'+x.id,x.title)+'</h3><p>'+e(x.caption)+'</p></li>').join('')+'</ul>':'');
+}
 function sectionLanding(key){
  const r=routes[key], record=soup(key,['page'])[0];
+ if(walks[key])return title(r.title,key==='festival'?'Хоровая культура':'КИЦ «Успенский»',r.intro)+subnav(key,'')+walkFeature(key)+(key!=='festival'&&record?'<div class="prose section-record">'+body(record.body)+(record.url?lk(record.url,'Источник сведений'):'')+'</div>':'');
  return title(r.title,key==='festival'?'Хоровая культура':'КИЦ «Успенский»',r.intro)+subnav(key,'')+
   '<div class="section-spread"><div class="prose">'+body(record?.body||r.intro)+(record?.url?lk(record.url,'Источник сведений'):'')+'</div>'+
   '<figure class="section-image">'+img(key==='center'?'/assets/uspensky-detail.jpg':art(key),key==='center'?'Свято-Успенский монастырь':'Авторская тематическая иллюстрация')+(key==='center'?'<figcaption>'+lk('https://commons.wikimedia.org/wiki/File:Uspensky_monastery_(Krasnoyarsk)_01.jpg','MBH · CC BY-SA 4.0')+'</figcaption>':'')+'</figure></div>'+
@@ -128,10 +149,12 @@ function listSection(key,type){
  if(!xs.length&&type==='gallery'){
   let pics=key==='center'?
    [{image:'/assets/uspensky-detail.jpg',alt:'Белый храм Свято-Успенского монастыря',license:'MBH · CC BY-SA 4.0',source:'https://commons.wikimedia.org/wiki/File:Uspensky_monastery_(Krasnoyarsk)_01.jpg'},{image:'/assets/uspensky-monastery.jpg',alt:'Деталь ансамбля у белой стены монастыря',license:'MBH · CC BY-SA 4.0',source:'https://commons.wikimedia.org/wiki/File:Uspensky_monastery_(Krasnoyarsk)_02.jpg'}]:
-   [{image:art(key),alt:'Учебный орнамент'},{image:'/assets/hills.svg',alt:'Условный пейзаж Красноярского края'}];
-  return '<p class="lead">'+(key==='center'?'Два вида на монастырский ансамбль, на территории которого находится центр.':'Учебный альбом. Иллюстрации не являются фотографиями учреждения.')+'</p>'+gallery(pics);
+   (walks[key]?.stops||[]).map(x=>photoFor(x.photo)).filter(Boolean).map(photo=>({image:'/'+imagePath(photo),alt:photo.alt,license:photo.by+' · '+photo.license,source:photo.source,photo}));
+  return pics.length?'<p class="lead">'+(key==='center'?'Два вида на монастырский ансамбль, на территории которого находится центр.':'Фотографии мест и тематические примеры; подлинные репортажи доступны у источников.')+'</p>'+gallery(pics):empty('Галерея пока не опубликована.');
  }
- if(!xs.length&&['documents','methods','booklet'].includes(type))return '<p class="notice">Документы учреждения в этот подраздел не переданы. Для проверки просмотра и скачивания открыт '+lk(path('documents'),'учебный каталог документов')+'.</p>';
+ if(!xs.length&&type==='methods')return '<div class="panel"><h2>Методические материалы</h2><p>Открытые материалы центра и его лаборатории можно посмотреть в тематическом каталоге. В этой версии нет полной архивной выгрузки методических сборников.</p>'+lk(path('lab','documents'),'Документы творческой лаборатории','button')+' '+lk('https://uspensky.krasfolk.ru/','Официальный сайт центра')+'</div>';
+ if(!xs.length&&key==='festival'&&type==='documents')return '<div class="panel"><h2>Документы фестиваля</h2><p>Положения, условия участия и обновления программы следует проверять у организаторов. На учебном сайте заявки не принимаются.</p>'+lk(official,'Официальный сайт фестиваля','button')+' '+lk('https://xn--80adbjhjdphkzazegjwj6aa3l.xn--p1ai/news','Новости и выпуски')+'</div>';
+ if(!xs.length&&['documents','booklet'].includes(type))return empty('Самостоятельные документы для этого раздела не опубликованы. Проверьте перечень у организатора.');
  if(type==='partners')return xs.length?grid(xs):'<p>Официальный источник информации о партнёрах: '+lk(s.officialCommunity||'https://vk.com/kicuspensky','сообщество центра')+'. Материалы для публикации не передавались.</p>';
  return grid(xs);
 }
@@ -146,14 +169,15 @@ function tourBlock(embed=true){
  ];
  return '<section class="heritage-gateway" aria-labelledby="journey-title"><div class="heritage-gateway-title"><p class="eyebrow">Два маршрута</p><h2 id="journey-title">Прогулка по «Успенскому»</h2><p>Рассмотрите архитектуру места в реальных кадрах или пройдите учебный маршрут со свободным обзором.</p></div><div class="heritage-journeys">'+cards.map(x=>'<article class="heritage-journey">'+img(x.art,x.alt,'loading="lazy" decoding="async"')+'<div><p class="eyebrow">'+e(x.kind)+'</p><h3>'+e(x.title)+'</h3><p>'+e(x.copy)+'</p><p><small>'+e(x.credit)+'</small></p>'+lk(x.href,x.cta,'button')+'</div></article>').join('')+'</div>'+(embed?'<details class="heritage-tour-embed"><summary>Фотомаршрут на этой странице</summary><iframe class="media-frame tour" title="Фотопрогулка по «Успенскому»" src="'+e(web('/tour.html'))+'" loading="lazy"></iframe></details>':'')+'</section>';
 }
-const statusDate=key=>key==='archive'?archive(items):upcoming(items);
+const publicEvents=visibleItems.filter(x=>q.get('demo')==='1'||!String(x.id).startsWith('seed-demo-'));
+const statusDate=key=>key==='archive'?archive(publicEvents):upcoming(publicEvents);
 const eventGrid=(xs,view)=>{if(view!=='archive'||!xs.length)return grid(xs,true);const groups=Object.groupBy?Object.groupBy(xs,x=>(x.startDate||'').slice(0,4)):xs.reduce((a,x)=>((a[(x.startDate||'').slice(0,4)]??=[]).push(x),a),{});return Object.keys(groups).sort().reverse().map(y=>'<section class="archive-year"><h2>'+e(y||'Без даты')+'</h2>'+grid(groups[y])+'</section>').join('')};
 function showEvents(view){
  const collection=statusDate(view);
  const a=view==='archive'?'Архив афиш':'Предстоящие мероприятия';
- return title(a,'Афиша КИЦ',view==='archive'?'Завершённые события сохраняются вместе со страницами и описаниями.':'Учебные события не относятся к официальной афише и не принимают запись.')+
-  subnav('events',view==='archive'?'archive':'upcoming')+
-  '<div class="filters"><label>Найти мероприятие<input type="search" id="event-find" placeholder="Название или место"></label><label>Категория<select id="event-category"><option value="">Все категории</option>'+[...new Set(collection.map(x=>x.category).filter(Boolean))].sort().map(v=>'<option>'+e(v)+'</option>').join('')+'</select></label></div><p id="event-count" role="status"></p><div id="event-results">'+eventGrid(collection,view)+'</div>';
+ return title(a,'Афиша КИЦ',view==='archive'?'Завершённые события сохраняются вместе со страницами и описаниями.':'Карточки из открытых источников; актуальность и условия участия уточняйте у организатора. Запись на этом учебном сайте не ведётся.')+
+  subnav('events',view==='archive'?'archive':'upcoming')+walkFeature('events',false)+
+  (collection.length?'':'<p class="notice">Сейчас нет подтверждённых предстоящих событий в опубликованной выборке. '+lk('https://uspensky.krasfolk.ru/','Уточнить актуальную афишу у центра')+'.</p>')+'<div class="filters"><label>Найти мероприятие<input type="search" id="event-find" placeholder="Название или место"></label><label>Категория<select id="event-category"><option value="">Все категории</option>'+[...new Set(collection.map(x=>x.category).filter(Boolean))].sort().map(v=>'<option>'+e(v)+'</option>').join('')+'</select></label></div><p id="event-count" role="status"></p><div id="event-results">'+eventGrid(collection,view)+'</div>';
 }
 function bindEvents(){
  const find=main.querySelector('#event-find'), cat=main.querySelector('#event-category'), out=main.querySelector('#event-results');
@@ -163,7 +187,7 @@ function bindEvents(){
 }
 function month(){
  let month=q.get('month')||dayInKrasnoyarsk().slice(0,7);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))month=dayInKrasnoyarsk().slice(0,7);
- const rows=forMonth(items,month);
+ const rows=forMonth(publicEvents,month);
  return '<form method="get" class="filters"><input type="hidden" name="p" value="center"><input type="hidden" name="sub" value="month"><label>Месяц<input type="month" name="month" value="'+e(month)+'" required></label><button>Показать план</button></form>'+
   (rows.length?'<table class="events-table"><thead><tr><th>Дата и время</th><th>Мероприятие</th><th>Место</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+e(fmt(x.startDate))+(x.startTime?' '+e(x.startTime):'')+'</td><td>'+lk(itemLink(x),x.title)+'</td><td>'+e(x.venue||'Уточняется')+'</td></tr>').join('')+'</tbody></table>':empty('На выбранный месяц нет опубликованных мероприятий.'))+
   (safe(s.monthPdf)?lk(s.monthPdf,'Открыть пример PDF-плана','button')+' '+download(s.monthPdf,'Скачать пример PDF-плана'):'<p>Официальный PDF-план не предоставлен.</p>');
@@ -171,7 +195,7 @@ function month(){
 function gallery(pics){
  const list=pics.filter(x=>safe(x.image));
  photos=list;
- return '<div class="grid gallery-editorial">'+list.map((x,i)=>'<div class="card photo-card"><button class="photo-button" type="button" data-photo="'+i+'" aria-label="Увеличить изображение '+(i+1)+'">'+img(x.image,x.alt||'')+'</button><p>'+e(x.alt||'Иллюстрация')+(x.license?'<small>'+lk(x.source,x.license)+'</small>':'')+'</p></div>').join('')+'</div>';
+ return '<div class="grid gallery-editorial">'+list.map((x,i)=>'<div class="card photo-card"><button class="photo-button" type="button" data-photo="'+i+'" aria-label="Увеличить изображение '+(i+1)+'">'+img(x.image,x.alt||'')+'</button><p>'+e(x.alt||'Иллюстрация')+(x.photo?'<small>'+attribution(x.photo,true)+'</small>':x.license?'<small>'+lk(x.source,x.license)+'</small>':'')+'</p></div>').join('')+'</div>';
 }
 const download=(v,n)=>safe(v)?'<a class="button ghost" href="'+e(web(v))+'" download="'+e(v.startsWith('/')?v.split('/').pop():'')+'">'+e(n)+'</a>':'';
 function detail(x){
@@ -194,11 +218,11 @@ function detail(x){
   const pics=Array.isArray(x.files)?x.files.map(y=>typeof y==='string'?{image:y,alt:x.title}:{image:y.image||y.url,alt:y.alt||x.title}):[{image:x.image||art(x.section),alt:x.imageAlt||'Учебная иллюстрация'}];
   extra=gallery(pics)+lk(content,'Открыть исходную публикацию','button');
  }else extra=lk(content,'Источник материала','button');
- const eventAction=kind==='event'?safe(x.ticketUrl||x.registrationUrl):'';
- return header+(x.image&&!['album','gallery'].includes(kind)?img(x.image,x.imageAlt||'','class="cover"'):'')+
+ const eventAction=kind==='event'?safe(x.ticketUrl||x.registrationUrl):'',photo=contextualPhoto(x);
+ return header+(!['album','gallery'].includes(kind)&&(x.image||photo)?(photo?'<figure class="detail-context-photo">'+picturedItem(x,photo)+'<figcaption>'+attribution(photo,true)+'</figcaption></figure>':img(x.image,x.imageAlt||'','class="cover"')):'')+
   '<div class="prose">'+body(x.body)+extra+(eventAction?lk(eventAction,'Билеты или регистрация','button'):'')+'</div>';
 }
-function siteMap(){return '<ul class="list">'+Object.entries(routes).map(([k,v])=>'<li>'+lk(path(k),v.title)+'<ul class="list">'+Object.entries(v.subs).map(([slug,name])=>'<li>'+lk(path(k,slug),name)+'</li>').join('')+'</ul></li>').join('')+footerLinks.filter(([k])=>!k.includes('/')&&k!=='map').map(([k,n])=>'<li>'+lk(path(k),n)+'</li>').join('')+'<li>'+lk('/tour.html','Фотомаршрут: реальные фотографии')+'</li><li>'+lk('/360.html','Прогулка 360°: учебная реконструкция')+'</li></ul>'}
+function siteMap(){return '<ul class="list">'+Object.entries(routes).map(([k,v])=>'<li>'+lk(path(k),v.title)+'<ul class="list">'+Object.entries(v.subs).map(([slug,name])=>'<li>'+lk(path(k,slug),name)+'</li>').join('')+'</ul></li>').join('')+footerLinks.filter(([k])=>!k.includes('/')&&k!=='map').map(([k,n])=>'<li>'+lk(path(k),n)+'</li>').join('')+'<li>'+lk('/tour.html','Фотомаршрут: реальные фотографии')+'</li><li>'+lk('/360.html','Прогулка 360°: учебная реконструкция')+'</li>'+Object.entries(walks).map(([k,w])=>'<li>'+lk('/'+walkPath(k),'Фотопрогулка: '+w.section)+'</li>').join('')+'</ul>'}
 let photos=[];
 function render(){
  if(p==='home'){showHome();return;}
@@ -212,9 +236,13 @@ function render(){
   if(key==='center'&&sub==='contact')content=visit();
   else if(key==='center'&&sub==='month')content=month();
   else if(key==='center'&&sub==='history'){let x=soup(key,['page'])[0];content='<div class="prose">'+body(x?.body||routes[key].intro)+(x?.url?lk(x.url,'История центра: источник'):'')+'</div>'+tourBlock()}
-  else if((key==='choir'&&sub==='about')||(key==='lab'&&sub==='history')){let x=soup(key,['page'])[0];content='<div class="prose">'+body(x?.body||routes[key].intro)+lk(x?.url,'Источник сведений')+'<p>Сотрудничество и контакты: '+lk(s.officialCommunity,'официальное сообщество центра')+'.</p></div>'}
-  else if(key==='lab'&&sub==='accessibility')content='<h2>Видеопаспорт и доступная среда</h2><p>Перед визитом рекомендуем уточнить доступность конкретного зала и условия сопровождения через официальное сообщество. На этой странице подготовлено место для видео и текстовой расшифровки.</p>'+(safe(s.accessVideo)?lk(s.accessVideo,'Открыть видеопаспорт','button'):empty('Официальный видеопаспорт для этой учебной версии не передан.'))+'<p>'+lk(path('center','contact'),'Как связаться с центром')+'</p>';
-  else if(key==='festival'&&sub==='archive')content='<div class="festival-accent"><h2>Архив выпусков фестиваля</h2><ul class="list"><li>'+lk('https://kerpc.ru/news/sobytiya/120688','Первый фестиваль: публикация 2022 года')+'</li><li>'+lk('https://kerpc.ru/news/sobytiya/180255','Гала-концерты: публикация 2025 года')+'</li></ul>'+lk(official,'Официальный архив','button')+'</div>'+grid(soup('festival',['news','event','document','album']));
+  else if((key==='choir'&&sub==='about')||(key==='lab'&&sub==='history')){let x=soup(key,['page'])[0];content=walkFeature(key,false)+'<div class="prose">'+body(x?.body||routes[key].intro)+lk(x?.url,'Источник сведений')+'<p>Сотрудничество и контакты: '+lk(s.officialCommunity,'официальное сообщество центра')+'.</p></div>'}
+  else if(key==='lab'&&sub==='accessibility')content='<div class="panel"><h2>Доступная среда и оборудование</h2><p>В презентации лаборатории есть фотографии доступной среды и оборудования. Перед визитом уточните доступность нужного зала и условия сопровождения.</p>'+lk('https://pl9.ru/docs/RUMC/meropr/2026/2/2.pdf#page=9','Доступная среда: фото и описание','button')+' '+lk('https://pl9.ru/docs/RUMC/meropr/2026/2/2.pdf#page=10','Фотографии оборудования')+(safe(s.accessVideo)?'<p>'+lk(s.accessVideo,'Открыть видеопаспорт','button')+'</p>':'<p>Отдельный официальный видеопаспорт здесь не размещён.</p>')+'<p>'+lk(path('center','contact'),'Как связаться с центром')+'</p></div>';
+  else if(key==='festival'&&sub==='archive')content=walkFeature('festival',false)+'<div class="festival-accent"><h2>Архив выпусков фестиваля</h2><ul class="list"><li>'+lk('https://kerpc.ru/news/sobytiya/120688','Первый фестиваль: публикация 2022 года')+'</li><li>'+lk('https://kerpc.ru/news/sobytiya/180255','Гала-концерты: публикация 2025 года')+'</li></ul>'+lk(official,'Официальный архив','button')+'</div>'+grid(soup('festival',['news','event','document','album']));
+  else if(key==='lab'&&sub==='gallery')content=walkFeature('lab',false)+listSection('lab','gallery')+'<p>'+lk('https://pl9.ru/docs/RUMC/meropr/2026/2/2.pdf#page=12','Подлинные кадры участников и занятий в публичном отчёте')+'</p>';
+  else if(key==='lab'&&sub==='documents')content='<div class="panel"><h2>Документы лаборатории</h2><p>В официальной презентации приведены реквизиты приказов об открытии лаборатории от 31 января 2022 года: ГЦНТ № 22 и министерство культуры края № 76пр.</p>'+lk('https://pl9.ru/docs/RUMC/meropr/2026/2/2.pdf#page=5','Сведения об открытии и реквизиты приказов','button')+'</div>'+listSection(key,sub);
+  else if(key==='choir'&&sub==='booklet')content='<div class="panel"><h2>О коллективе и программе</h2><p>В открытом доступе есть карточка Сибирского мужского хора и архив концертных программ. Отдельный буклет об участниках сюда не загружен.</p>'+lk('https://zaryadyehall.ru/performer-4187/','Карточка артиста в Зале Зарядье','button')+' '+lk('https://www.culture.ru/live/movies/87743/sibirskii-muzhskoi-khor-geroyam-velikoi-pobedy','Запись концерта на «Культура.РФ»')+'</div>';
+  else if((key==='choir'||key==='festival')&&sub==='media')content=walkFeature(key,false)+listSection(key,sub);
   else content=listSection(key,sub);
   html=title(name,routes[key].title)+subnav(key,sub)+content;
  }else if(p==='documents'){
