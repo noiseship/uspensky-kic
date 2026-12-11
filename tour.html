@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Учебный виртуальный тур по Культурно-историческому центру: демонстрационные сферические панорамы.">
+<title>Виртуальный тур 360° · Культурно-исторический центр</title>
+<link rel="stylesheet" href="assets/tour.css"><script defer src="assets/tour.js"></script>
+</head><body>
+<a class="skip" href="#tour-map">К текстовому маршруту</a>
+<main>
+<header class="intro">
+<a class="back" href="index.html">Главная Культурно-исторического центра</a>
+<p class="eyebrow">Культурно-исторический центр · Учебный проект</p>
+<h1>Виртуальный тур <span>360°</span></h1>
+<p>Пройдите от входа к выставочным залам, читальному залу, мастерской и набережной Енисея.</p>
+<p class="demo"><strong>Это демонстрация.</strong> Панорамы сгенерированы программно и не показывают реальные помещения или внешний вид объектов.</p>
+</header>
+<section class="layout" aria-label="Маршрут виртуального тура">
+<div class="experience">
+  <div class="topline"><span id="counter">ТОЧКА 01 / 05</span><h2 id="scene-title" aria-live="polite">Входная зона</h2></div>
+  <div id="viewer" class="viewer" tabindex="0" role="group" aria-label="Интерактивная сферическая панорама" aria-describedby="controls-help">
+    <canvas id="pano" aria-hidden="true"></canvas>
+    <div id="fallback" hidden>Графический обзор недоступен. Все остановки и описания есть в текстовом маршруте ниже.</div>
+    <div id="hotspots" class="hotspots"></div>
+    <div class="hud" aria-hidden="true"><span>360°</span><span id="bearing">000°</span></div>
+  </div>
+  <div class="toolbar" aria-label="Управление обзором">
+    <button id="prev" type="button" aria-label="Предыдущая точка">Назад</button>
+    <div class="viewtools">
+      <button id="zoom-out" type="button" aria-label="Уменьшить масштаб">−</button>
+      <button id="reset" type="button">Сбросить обзор</button>
+      <button id="zoom-in" type="button" aria-label="Увеличить масштаб">+</button>
+    </div>
+    <button id="next" type="button" aria-label="Следующая точка">Далее</button>
+  </div>
+  <p id="controls-help" class="help">Перетаскивайте мышью или пальцем. С клавиатуры: стрелки поворачивают обзор, + и − меняют масштаб, Home сбрасывает положение.</p>
+</div>
+<aside id="tour-map" tabindex="-1" aria-labelledby="map-title">
+ <p class="eyebrow">Схема переходов</p><h2 id="map-title">Точки маршрута</h2>
+ <p class="small">Точки иллюстративные, схема не в масштабе.</p>
+ <ol id="route">
+  <li><a href="#entrance" data-scene="entrance" aria-current="location">Входная зона</a></li>
+  <li><a href="#exhibition" data-scene="exhibition">Выставочный зал</a></li>
+  <li><a href="#reading" data-scene="reading">Читальный зал</a></li>
+  <li><a href="#workshop" data-scene="workshop">Мастерская</a></li>
+  <li><a href="#river" data-scene="river">Набережная Енисея</a></li>
+ </ol>
+ <article id="scene-note"><h3 id="note-title">Текстовое описание</h3><p id="scene-text">Условная входная зона с выставочными витринами. Следующая остановка — выставочный зал.</p><button id="info-open" type="button">Информационная метка</button></article>
+</aside>
+</section>
+<noscript><p>Интерактивный обзор требует JavaScript. Маршрут: входная зона → выставочный зал → читальный зал → мастерская → набережная.</p></noscript>
+<section class="embed"><details><summary>Как встроить тур</summary>
+<p>Папка <code>assets</code> и файл <code>tour.html</code> должны быть опубликованы вместе. На странице того же сайта добавьте:</p>
+<pre><code>&lt;iframe src="tour.html" title="Виртуальный тур по Культурно-историческому центру" width="100%" height="760" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+<p>Прямая ссылка — <a href="tour.html">tour.html</a>. Демонстрационные текстуры генерируются локально в браузере; подключение к картам не требуется.</p>
+</details></section>
+</main>
+<dialog id="info"><form method="dialog"><button class="close" value="close" aria-label="Закрыть">×</button></form>
+<p class="eyebrow">Остановка маршрута</p><h2 id="info-title"></h2>
+<img id="info-img" alt="Фрагмент условной иллюстрации точки маршрута" width="480" height="240">
+<p id="info-text"></p><a id="info-link" href="index.html">Вернуться на сайт центра</a></dialog>
+</body></html>
