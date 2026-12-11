@@ -2,6 +2,7 @@
 'use strict';
 const byId=id=>document.getElementById(id);
 const view=byId('view'), mainCanvas=byId('pano'), cpuCanvas=byId('cpu'), overlay=byId('blend'), poster=byId('poster'), root=byId('route'), marks=byId('marks'), msg=byId('status'), detail=byId('detail');
+const experience=view.closest('.experience'), fullButton=byId('full');
 const R=Math.PI/180, TAU=2*Math.PI, clamp=(n,min,max)=>Math.min(max,Math.max(min,n)), wrap=n=>((n+Math.PI)%TAU+TAU)%TAU-Math.PI;
 const infos=[
  {id:'court',title:'Монастырский двор',note:'Белый фасад и вход',body:'Во дворе обрати внимание на белые арки, деревянный портал и силуэт главы. Стрелка у дверей ведёт в притвор.',photo:'entrance', alt:'Сгенерированный вид монастырского двора и входа в храм', next:'Войти в храм', info:[-25,5], links:[[1,0,-13]]},
@@ -49,7 +50,8 @@ function cpu(){
  }};
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let render=null, active=-1, loaded=null, run=0, frame=0, busy=false, yaw=0,pitch=0,fov=68, tyaw=0,tpitch=0,tfov=68, markerList=[],point=null,oldMarker=null,visible=true;
+function lessMotion(){if(reduced.matches)return true;try{return JSON.parse(localStorage.getItem('kic-a11y')||'null')?.motion===true}catch{return false}}
+let render=null, active=-1, loaded=null, run=0, pending=-1, blendAnim=null, frame=0, busy=false, yaw=0,pitch=0,fov=68, tyaw=0,tpitch=0,tfov=68, markerList=[],point=null,oldMarker=null,visible=true;
 try{render=gpu()}catch{}
 if(!render)try{render=cpu()}catch{}
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -58,7 +60,7 @@ const camera=()=>({f:vec(yaw,pitch),r:[Math.cos(yaw),0,-Math.sin(yaw)],u:vec(yaw
 function request(){if(!frame)frame=requestAnimationFrame(draw)}
 function draw(){
  frame=0;if(!loaded||!render||!visible)return;
- let dy=wrap(tyaw-yaw),dp=tpitch-pitch,df=tfov-fov, ease=reduced.matches?1:0.31;
+ let dy=wrap(tyaw-yaw),dp=tpitch-pitch,df=tfov-fov, ease=lessMotion()?1:0.31;
  const more=Math.abs(dy)+Math.abs(dp)+Math.abs(df)/30>.003;
  yaw=more?wrap(yaw+dy*ease):tyaw;pitch=more?pitch+dp*ease:tpitch;fov=more?fov+df*ease:tfov;
  const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;
@@ -68,7 +70,7 @@ function draw(){
  for(const item of markerList){const d=dot(item.d,c.f),x=d>0?dot(item.d,c.r)/(d*tx):2,y=d>0?dot(item.d,c.u)/(d*ty):2;
  item.el.hidden=Math.abs(x)>.8||Math.abs(y)>.76;
  if(!item.el.hidden){item.el.style.left=(50+x*50)+'%';item.el.style.top=(50-y*50)+'%';}}
- if(more)request();
+ if(more&&ease<1)request();
 }
 function reset(){tyaw=0;tpitch=0;tfov=68;request()}
 function pan(dx,dy){if(!render||busy)return;tyaw=wrap(tyaw+dx);tpitch=clamp(tpitch+dy,-1.38,1.38);request()}
@@ -83,11 +85,11 @@ function tag(label,glyph,bearing,tilt,action,showLabel=false){
 function selectUI(i){
  const s=infos[i];
  byId('count').textContent='ТОЧКА 0'+(i+1)+' / 03';byId('place').textContent=s.title;
- byId('note-title').textContent=s.note;byId('note').textContent=s.body;byId('photo-link').href='tour.html?v=5#'+s.photo;
+ byId('note-title').textContent=s.note;byId('note').textContent=s.body;byId('photo-link').href='tour.html?v=7#'+s.photo;
  for(const a of root.querySelectorAll('a')){a.hash==='#'+s.id?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')}
  byId('prev').disabled=i===0;byId('next').disabled=i>=infos.length-1;
  for(const key of ['less','more','reset'])byId(key).disabled=!render;
- byId('full').disabled=!view.requestFullscreen&&!document.fullscreenElement;
+ syncFullscreen();
  marks.replaceChildren();markerList=[];
  for(const [to,angle,tilt] of s.links){
  const label=to>i?s.next:'Вернуться: '+infos[to].title;tag(label,to>i?'↑':'↶',angle,tilt,()=>{view.focus({preventScroll:true});go(to,true,angle)},true);
@@ -101,12 +103,19 @@ function capture(){
  overlay.width=render.el.width;overlay.height=render.el.height;
  ctx.drawImage(render.el,0,0);overlay.hidden=false;return true;
 }
+const fallbackText='Вращение недоступно: показан общий вид. Переходы работают.';
+function clearBlend(){blendAnim?.cancel();blendAnim=null;overlay.hidden=true}
 async function go(i,hash,angle=0){
- if(!infos[i]||i===active)return;
- const ticket=++run;busy=true;status('Загрузка панорамы…');let im;
- try{im=await load(i)}catch{if(ticket===run){busy=false;status('Не удалось загрузить сцену. Попробуй другую точку или повтори переход.')}return}
+ if(!infos[i]||i===pending)return;
+ if(i===active){
+  if(pending>=0){++run;pending=-1;busy=false;status(render?'':fallbackText)}
+  if(hash&&location.hash!=='#'+infos[i].id)history.pushState(null,'','#'+infos[i].id);
+  return;
+ }
+ const ticket=++run;pending=i;busy=true;clearBlend();status('Загрузка панорамы…');let im;
+ try{im=await load(i)}catch{if(ticket===run){pending=-1;busy=false;status('Не удалось загрузить сцену. Попробуй другую точку или повтори переход.')}return}
  if(ticket!==run)return;
- let has=false;try{has=active>=0&&!!render&&!reduced.matches&&capture()}catch{}
+ let has=false;try{has=active>=0&&!!render&&!lessMotion()&&typeof overlay.animate==='function'&&capture()}catch{}
  const initial=i<active?173*R:0;
  if(active<0)yaw=tyaw=0;else yaw=tyaw=wrap(initial);
  pitch=tpitch=0;fov=has?58:68;tfov=68;
@@ -115,17 +124,24 @@ async function go(i,hash,angle=0){
  poster.hidden=!!render;if(render)render.el.hidden=false;
  active=i;selectUI(i);
  if(hash&&location.hash!=='#'+infos[i].id)history.pushState(null,'','#'+infos[i].id);
- busy=false;status(render?'':'Вращение недоступно: показан общий вид. Переходы работают.');
+ pending=-1;busy=false;status(render?'':fallbackText);
  request();
  if(has){
  const move=angle>10?'2%':angle<-10?'-2%':'0%';
- const anim=overlay.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'translateX('+move+') scale(1.17)'}],{duration:420,easing:'cubic-bezier(.22,.75,.25,1)'});
- anim.onfinish=()=>{if(ticket===run)overlay.hidden=true};
+ const anim=blendAnim=overlay.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'translateX('+move+') scale(1.17)'}],{duration:420,easing:'cubic-bezier(.22,.75,.25,1)'});
+ anim.onfinish=()=>{if(blendAnim===anim){overlay.hidden=true;blendAnim=null}};
  }else overlay.hidden=true;
  for(const n of [i-1,i+1])if(infos[n])load(n).catch(()=>{});
 }
 function fromURL(){const i=infos.findIndex(n=>'#'+n.id===location.hash);go(i<0?0:i,false)}
-for(const [id,fn] of Object.entries({prev:()=>go(active-1,true,-50),next:()=>go(active+1,true,0),less:()=>zoom(9),more:()=>zoom(-9),reset,full:()=>{const p=document.fullscreenElement?document.exitFullscreen():view.requestFullscreen?.();p?.catch(()=>status('Полноэкранный режим недоступен.'))}}))byId(id).addEventListener('click',fn);
+function syncFullscreen(){
+ const open=document.fullscreenElement===experience;
+ fullButton.disabled=!open&&(!experience.requestFullscreen||document.fullscreenEnabled===false);
+ fullButton.textContent=open?'Выйти из полноэкранного':'На весь экран';
+ fullButton.setAttribute('aria-pressed',String(open));
+}
+async function fullscreen(){try{if(document.fullscreenElement===experience)await document.exitFullscreen();else await experience.requestFullscreen()}catch{status('Полноэкранный режим недоступен.')}}
+for(const [id,fn] of Object.entries({prev:()=>go(active-1,true,-50),next:()=>go(active+1,true,0),less:()=>zoom(9),more:()=>zoom(-9),reset,full:fullscreen}))byId(id).addEventListener('click',fn);
 root.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();go(infos.findIndex(s=>a.hash==='#'+s.id),true);});
 window.addEventListener('popstate',fromURL);window.addEventListener('hashchange',fromURL);
 view.addEventListener('pointerdown',e=>{if(!render||!loaded||e.target.closest('button')||e.button!==0||point)return;view.setPointerCapture(e.pointerId);point={id:e.pointerId,x:e.clientX,y:e.clientY};view.focus({preventScroll:true});view.classList.add('dragging')});
@@ -137,6 +153,9 @@ mainCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();mainCanvas
 detail.addEventListener('close',()=>oldMarker?.focus({preventScroll:true}));
 if('ResizeObserver'in window)new ResizeObserver(request).observe(view);
 if('IntersectionObserver'in window)new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)request()}).observe(view);
-document.addEventListener('fullscreenchange',request);
+document.addEventListener('fullscreenchange',()=>{syncFullscreen();request()});
+function motionChanged(){if(lessMotion())clearBlend();request()}
+reduced.addEventListener?.('change',motionChanged);
+window.addEventListener('storage',e=>{if(e.key==='kic-a11y'||e.key===null)motionChanged()});
 fromURL();
 })();
