@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прогулка 360° · «Успенский»</title>
+<meta name="description" content="Учебная реконструкция: три сферические сцены, переходы по стрелкам и обзор в любую сторону.">
+<link rel="stylesheet" href="assets/editorial-fonts.css"><link rel="stylesheet" href="assets/walk360.css">
+<script defer src="assets/walk360.js"></script>
+</head><body>
+<a class="skip" href="#view">К панораме</a>
+<main>
+<header>
+<nav aria-label="Навигация по сайту"><a href="index.html">На главную</a><a href="tour.html?v=5">Реальные фотографии</a></nav>
+<p class="label">Культурно-исторический центр «Успенский»</p>
+<h1>Прогулка <em>360°</em></h1>
+<p class="disclaimer"><strong>Учебная реконструкция.</strong> Сцены сгенерированы и не являются съёмкой монастыря или точной копией интерьера.</p>
+</header>
+<section class="experience" aria-labelledby="place">
+<div class="stage-label"><p id="count" class="label">ТОЧКА 01 / 03</p><h2 id="place">Монастырский двор</h2></div>
+<div class="view" id="view" tabindex="0" role="group" aria-label="Интерактивная панорама 360 градусов" aria-describedby="help">
+<img class="poster" id="poster" src="assets/sphere-court.webp" alt="Сгенерированный вид монастырского двора и входа в храм" fetchpriority="high">
+<canvas id="pano" aria-hidden="true" hidden></canvas><canvas id="cpu" aria-hidden="true" hidden></canvas><canvas class="blend" id="blend" aria-hidden="true" hidden></canvas>
+<div id="marks" class="marks" aria-label="Метки на панораме"></div>
+<span id="bearing" class="bearing" aria-hidden="true">000°</span>
+<p id="status" role="status" class="status" hidden></p>
+</div>
+<div class="controls" aria-label="Управление прогулкой">
+<div class="travel"><button type="button" id="prev" disabled>← Назад</button><button type="button" id="next" disabled>Вперёд →</button></div>
+<div class="tools"><button type="button" id="less" aria-label="Отдалить" disabled>−</button><button type="button" id="reset" disabled>По центру</button><button type="button" id="more" aria-label="Приблизить" disabled>+</button><button type="button" id="full" aria-label="Полноэкранный режим" disabled>⛶</button></div>
+</div>
+<p class="help" id="help">Потяни изображение, чтобы осмотреться, и нажми стрелку в кадре, чтобы сделать шаг. На клавиатуре: стрелки поворачивают обзор, + и − меняют масштаб, Home возвращает исходный ракурс.</p>
+<noscript><p class="help">Для вращения панорамы включи JavaScript. <a href="tour.html?v=5">Фотомаршрут</a> доступен и без него.</p></noscript>
+</section>
+<nav class="stops" id="route" aria-label="Точки маршрута 360°">
+<a href="#court" aria-current="location"><span>01</span> Двор</a><a href="#entry"><span>02</span> Притвор</a><a href="#nave"><span>03</span> Основной зал</a>
+</nav>
+<article class="note"><h3 id="note-title">Белый фасад и вход</h3><p id="note">Во дворе обрати внимание на белые арки, деревянный портал и силуэт главы. Стрелка у дверей ведёт в притвор.</p><a id="photo-link" href="tour.html?v=5#entrance">Смотреть настоящие фотографии ↗</a></article>
+</main>
+<dialog id="detail"><form method="dialog"><button autofocus aria-label="Закрыть">×</button></form><h3></h3><p></p></dialog>
+</body></html>
