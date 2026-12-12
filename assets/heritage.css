@@ -217,3 +217,75 @@ html.theme-blue .heritage-site{--bg:#dceeff;--paper:#eff7ff;--ink:#0c244e;--mute
 .heritage-site main[data-section]:has(.walk-feature) .heritage-title{padding:clamp(1.05rem,2.4vw,2.55rem) clamp(1.05rem,5.4vw,4.75rem)}
 .heritage-site main[data-section]:has(.walk-feature) .heritage-title h1{font-size:clamp(2.4rem,5.1vw,4.9rem)}
 .heritage-site main[data-section]:has(.walk-feature) .subnav{margin-bottom:1rem}
+
+/* Lime plaster, iron oxide and aged gilding. Fresco fragments are ornamental. */
+:root{--h-evergreen:#4c211b;--h-cedar:#71382b;--h-brass:#e8c690;--h-gold-deep:#775022;--h-stone:#f2e7d4;--h-limestone:#fffbef;--h-line:#c9ae88;--h-cream:#ffefd6;--h-ink:#32221b;--h-muted:#624739;--h-band:#54251e;--h-focus:#894217;--fresco-iron:#873a2b;--fresco-paper:#f6ead6;--fresco-oxblood:#3d1c17;--fresco-rule:url("./fresco-rule.svg")}
+html:not(.theme-dark,.theme-light,.theme-blue) :is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error){background:var(--h-stone);background-image:none}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site{--wine:#7b3629;--wine2:#4c211b;--forest:#4c211b;--gold:#ab763b}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .utility{background:#3d1c17;border-color:#805139}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .heritage-masthead{border-bottom:3px double #c49a61}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .site-header{margin-bottom:0}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .site-header #nav-toggle{background:#57281f;color:var(--h-cream)}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .site-header #nav-toggle:hover{background:#75372a}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site:not(.section-walk)>main{padding-top:clamp(.65rem,2vw,1.8rem)}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .hero.editorial-hero{background:#f9eedb;color:var(--h-ink);box-shadow:none;border:4px double #ac7d4a;border-radius:0;gap:0;min-height:0}
+.heritage-site .editorial-hero::before,.heritage-title::after,.heritage-photo .intro::after,.heritage-360 header::after{display:none}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .hero-text{padding:clamp(1.35rem,4vw,3.8rem) clamp(1.22rem,3.25vw,3.7rem);overflow:hidden}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .hero-text::after{content:"";display:block;width:min(16rem,94%);height:1.75rem;background:var(--fresco-rule) no-repeat center/contain;margin-top:clamp(1rem,3vw,2.4rem)}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero h1 span{color:#634433;letter-spacing:.015em}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .shimmer{font-size:clamp(3.35rem,6.32vw,6.65rem);color:#54251e;background:none;animation:none!important;letter-spacing:-.06em}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .hero-lede{color:#4d352b;max-width:39ch}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .hero-location{color:#7b3b29;margin-bottom:clamp(.7rem,2.3vw,1.45rem)}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .hero-links .editorial-primary{background:#763328;border-color:#763328;color:#fff4df}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .hero-links .editorial-primary:hover{background:#54251e}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .editorial-text-link{color:#652f23;text-decoration-color:#9c7245}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .editorial-hero :is(a,button):focus-visible{outline-color:#88400f}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .hero-figure{padding:clamp(.85rem,2.4vw,2.3rem) clamp(.85rem,2.4vw,2.3rem) .6rem;background:#55281f;border-left:3px double #a77c49}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .hero-window{min-height:clamp(19rem,34vw,34rem);border-radius:49% 49% 0 0 / 28% 28% 0 0;border:3px double #d6aa73;box-shadow:none;background:#6c4a39}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .hero-window::after{display:none}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .photo-plate{background:#46251ce8;color:#ffe9bb}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .slide-actions button{background:#422018;border:1px solid #bc9561;border-radius:0;color:#ffedc8}
+html:not(.theme-dark,.theme-light,.theme-blue) .editorial-hero .slide-actions button:hover{background:#d6ae77;color:#382015}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .home-paths a{border-radius:0;border-top:3px double #ad7a47;background:#fff8e9;box-shadow:none}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .home-paths a:hover{background:#f3e1c4;border-color:#8e5035}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .department-head{border-color:#b08c61}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site :is(.card,.panel,.walk-brief li){border-radius:0}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site [data-section] .heritage-title{background:#54251e}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site [data-section="festival"] .heritage-title{background:#483024}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site [data-section="lab"] .heritage-title{background:#674237}
+html:not(.theme-dark,.theme-light,.theme-blue) :is(.heritage-title,.heritage-photo .intro,.heritage-360 header){border-bottom:3px double #be9761}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .walk-feature :is(figure,.walk-feature-photo,figcaption){background:#422019}
+html:not(.theme-dark,.theme-light,.theme-blue) .section-walk .walk-stage{background:#4b251e}
+html:not(.theme-dark,.theme-light,.theme-blue) .section-walk .walk-stage img{background:#301914}
+html:not(.theme-dark,.theme-light,.theme-blue) :is(.section-walk .walk-controls button,.section-walk .walk-chapters a[aria-current],.heritage-360 .stage-label,.heritage-360 .controls){background:#48221b;border-color:#997348}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-360 :is(.controls button,.mark,.bearing,.status){background:#572a21;color:#ffedcb}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-360 :is(.controls button,.mark):hover:not(:disabled){background:#d5ae78;color:#381b16}
+html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site footer{border-top:4px double #bf965f}
+.fresco-credit{color:#634635;border-top:1px solid var(--h-line);padding:.92rem max(1rem,calc((100vw - 72rem)/2));background:#f6ead6;text-align:center;font-size:.73rem;line-height:1.5}
+.fresco-credit a{color:inherit;text-underline-offset:.2em}
+:is(.theme-dark,.theme-light,.theme-blue) .fresco-credit{background:var(--paper);color:var(--ink)}
+
+@media(min-width:76rem){
+ :is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error){--fresco-margin:clamp(6.4rem,9.3vw,11rem);--fresco-panel:calc(var(--fresco-margin) - 1.65rem)}
+ html:not(.theme-dark,.theme-light,.theme-blue) :is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error) main .wrap,
+ html:not(.theme-dark,.theme-light,.theme-blue) :is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error) main.wrap{width:min(calc(100% - var(--fresco-margin)*2),84rem)}
+ html:not(.theme-dark,.theme-light,.theme-blue) :is(.heritage-photo,.heritage-360) main{max-width:min(calc(100% - var(--fresco-margin)*2),84rem);padding-inline:1rem}
+ html:not(.theme-dark,.theme-light,.theme-blue) .heritage-360 header{margin-inline:-1rem}
+ html:not(.no-images,.theme-dark,.theme-light,.theme-blue) :is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error) main{position:relative;isolation:isolate}
+ html:not(.no-images,.theme-dark,.theme-light,.theme-blue) :is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error) main::before,
+ html:not(.no-images,.theme-dark,.theme-light,.theme-blue) :is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error) main::after{content:"";position:absolute;top:clamp(1.6rem,6vw,5.25rem);width:var(--fresco-panel);height:clamp(17rem,31vw,30rem);pointer-events:none;z-index:-1;background-color:#b89a6b;background-position:center;background-size:cover;background-repeat:no-repeat;border:4px double #9b723f;border-radius:48% 48% 0 0 / 14% 14% 0 0;box-shadow:0 0 0 3px #eedbb9,0 0 0 4px #bda176;opacity:.92}
+ html:not(.no-images,.theme-dark,.theme-light,.theme-blue) :is(.heritage-site:not(.section-walk)) main::before{left:clamp(.7rem,1.1vw,1.4rem)}
+ html:not(.no-images,.theme-dark,.theme-light,.theme-blue) :is(.heritage-site:not(.section-walk)) main::after{right:clamp(.7rem,1.1vw,1.4rem)}
+ html:not(.no-images,.theme-dark,.theme-light,.theme-blue) :is(.section-walk,.heritage-photo,.heritage-360,.heritage-error) main::before{left:calc(-1 * (var(--fresco-panel) + .75rem))}
+ html:not(.no-images,.theme-dark,.theme-light,.theme-blue) :is(.section-walk,.heritage-photo,.heritage-360,.heritage-error) main::after{right:calc(-1 * (var(--fresco-panel) + .75rem))}
+ html:not(.no-images,.theme-dark,.theme-light,.theme-blue) :is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error) main::before{background-image:url("./fresco-left.webp")}
+ html:not(.no-images,.theme-dark,.theme-light,.theme-blue) :is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error) main::after{background-image:url("./fresco-right.webp")}
+}
+@media(max-width:54rem){
+ html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .editorial-hero .hero-figure{border-left:0;border-top:3px double #a77c49}
+ html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .editorial-hero .shimmer{font-size:clamp(2.85rem,12.2vw,6rem)}
+ html:not(.theme-dark,.theme-light,.theme-blue) .heritage-site .editorial-hero .hero-window{min-height:clamp(15.7rem,68vw,30rem);border-radius:46% 46% 0 0/19% 19% 0 0}
+}
+.no-images .heritage-site .editorial-hero .hero-text::after,.no-images .fresco-credit{display:none}
+.no-images .heritage-site .editorial-hero .hero-window{min-height:2rem!important;background:none!important;border:none!important}
+@media(forced-colors:active){:is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error) main::before,:is(.heritage-site,.heritage-photo,.heritage-360,.heritage-error) main::after,.heritage-site .editorial-hero .hero-text::after{display:none}}
